@@ -1,9 +1,8 @@
 open Graph
-(*open Tools*)
 
 (*
     This package implements augmented path search via DFS
-    and intergrates it inside FordFulkerson function that returns maxflow
+    and integrates it inside FordFulkerson function that returns maxflow
 *)
 
 

@@ -5,24 +5,24 @@ the source to the sink through which additional flow can be sent *)
 
 let find_path graph idsource idtarget =
     let rec dfs_loop visited idsource =
-        if idsource = idtarget then Some []
+        if idsource = idtarget then (Some [], visited)
         else
             let visited_node = idsource :: visited in (*on marque idsource comme visité*)
-            let rec essaie arcs =
+            let rec essaie arcs list_of_visited_node =
                 match arcs with
-                | [] -> None (* plus aucun arc a essayer *)
+                | [] -> (None, list_of_visited_node) (* plus aucun arc a essayer *)
                 | arc :: res ->
-                    if (arc.lbl > 0 && not (List.mem arc.tgt visited_node)) then
+                    if (arc.lbl > 0 && not (List.mem arc.tgt list_of_visited_node)) then
                         begin
-                            match dfs_loop visited_node arc.tgt with (*on passe au voisin*)
-                                | Some chemin -> Some (arc :: chemin)
-                                | None -> essaie res (*pas de chemin trouvé : arc suivant*)
+                            match dfs_loop list_of_visited_node arc.tgt with (*on passe au voisin*)
+                                | (Some chemin, visited_node_in_loop) -> (Some (arc :: chemin), visited_node_in_loop)
+                                | (None, visited_node_in_loop) -> essaie res visited_node_in_loop (*pas de chemin trouvé : arc suivant*)
                         end
-                    else essaie res (*arc saturé ou deja visité*)
+                    else essaie res list_of_visited_node (*arc saturé ou deja visité*)
             in
-            essaie (out_arcs graph idsource)
+            essaie (out_arcs graph idsource) visited_node
     in
-    dfs_loop [] idsource
+    fst (dfs_loop [] idsource) (*pour recuperer uniquement la liste d'arcs dans le tuple retourne par le dfs*)
 
 let compute_bottleneck path = (* finds minimal capacity edge of a path *)
     let rec loop path bottleneck =
